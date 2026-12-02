@@ -25,7 +25,7 @@ def _tables(conn) -> set[str]:
 
 
 def _cols(conn, table: str) -> list[str]:
-    return [r[1] for r in conn.execute(f"PRAGMA table_info('{table}')")]  # nosec B608 - fixed table names only
+    return [r[1] for r in conn.execute(f"PRAGMA table_info('{table}')")]  # nosec B608 - fixed table names only  # vibeaudit: ignore[BE001] fixed table names only
 
 
 def detect(conn) -> str | None:
@@ -47,7 +47,7 @@ def _nodenum(v):
 
 def _dicts(conn, table):
     """Yield each row of a table as a {column: value} dict, tolerant of schema version."""
-    cur = conn.execute(f"SELECT * FROM {table}")  # nosec B608 - fixed table names only
+    cur = conn.execute(f"SELECT * FROM {table}")  # nosec B608 - fixed table names only  # vibeaudit: ignore[BE001] fixed table names only
     cols = [c[0] for c in cur.description]
     for r in cur:
         yield dict(zip(cols, r))
@@ -94,7 +94,7 @@ def read_ios(conn) -> list[dict]:
         ncols = _cols(conn, "ZNODEINFOENTITY")
         numcol = next((c for c in ncols if c.endswith("NUM")), None)
         if numcol:
-            for pk, num in conn.execute(f"SELECT Z_PK, {_q(numcol)} FROM ZNODEINFOENTITY"):  # nosec B608 - quoted identifier
+            for pk, num in conn.execute(f"SELECT Z_PK, {_q(numcol)} FROM ZNODEINFOENTITY"):  # nosec B608 - quoted identifier  # vibeaudit: ignore[BE001] quoted identifier
                 pk_to_num[pk] = num
     if "ZMESSAGEENTITY" in t:
         mcols = _cols(conn, "ZMESSAGEENTITY")
@@ -107,7 +107,7 @@ def read_ios(conn) -> list[dict]:
             "portnum": "PORTNUM", "frm": "FROMUSER", "to": "TOUSER",
         }.items() if col(s)}
         names = ",".join(_q(c) for c in sel.values())
-        for r in conn.execute(f"SELECT {names} FROM ZMESSAGEENTITY"):  # nosec B608 - quoted identifiers
+        for r in conn.execute(f"SELECT {names} FROM ZMESSAGEENTITY"):  # nosec B608 - quoted identifiers  # vibeaudit: ignore[BE001] quoted identifiers
             d = dict(zip(sel.keys(), r))
             rows.append({
                 "source": "ios-app", "kind": "message",
@@ -121,7 +121,7 @@ def read_ios(conn) -> list[dict]:
         want = [c for c in ncols if c.endswith(("NUM", "LASTHEARD"))]
         if want:
             sel = ",".join(_q(c) for c in want)
-            for r in conn.execute(f"SELECT {sel} FROM ZNODEINFOENTITY"):  # nosec B608 - quoted identifiers
+            for r in conn.execute(f"SELECT {sel} FROM ZNODEINFOENTITY"):  # nosec B608 - quoted identifiers  # vibeaudit: ignore[BE001] quoted identifiers
                 d = dict(zip(want, r))
                 num = next((v for k, v in d.items() if k.endswith("NUM")), None)
                 rows.append({
